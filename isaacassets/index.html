@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isaac Assets – NVIDIA Isaac Sim model browser for Unreal Engine | isenstec</title>
+<meta name="description" content="Isaac Assets: Unreal Engine 5 editor plugin – browse the NVIDIA Isaac Sim robot library and download models on demand with all USD dependencies.">
+<link rel="stylesheet" href="../plugins/docs.css">
+<script src="../plugins/lang.js"></script>
+</head>
+<body class="en">
+<header><div class="bar">
+  <a class="brand" href="./">Isaac Assets <span>· isenstec</span></a>
+  <nav>
+    <a href="#start"><span data-lang="en">Quick start</span><span data-lang="sk">Rýchly štart</span></a>
+    <a href="#license"><span data-lang="en">Licensing</span><span data-lang="sk">Licencie</span></a>
+    <a href="#support"><span data-lang="en">Support</span><span data-lang="sk">Podpora</span></a>
+  </nav>
+  <div class="lang"><button data-set="en">EN</button><button data-set="sk">SK</button></div>
+</div></header>
+<main>
+
+<!-- ============================================================ EN -->
+<div data-lang="en">
+<h1>Isaac Assets</h1>
+<p class="lead">Browse 100+ robots of the NVIDIA Isaac Sim library in Unreal Engine 5.9 and download a model on demand – industrial and collaborative robots, grippers, humanoids, quadrupeds, AMRs, conveyors.</p>
+<div class="cards">
+  <div class="card"><b>Catalog</b><span>Search by vendor, model or category (KUKA, FANUC, ABB, UR, Franka, Unitree, Boston Dynamics, …).</span></div>
+  <div class="card"><b>All dependencies</b><span>Sublayers, references, payloads, textures and MDL are downloaded; URLs are rewritten to local paths.</span></div>
+  <div class="card"><b>Ready in Unreal</b><span>Place as USD Stage or import as static meshes; materials are added so models are coloured.</span></div>
+  <div class="card"><b>On your request</b><span>No models are shipped with the plugin – you download them from NVIDIA under NVIDIA's terms.</span></div>
+</div>
+
+<h2 id="req">Requirements</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64, internet access.</li>
+  <li>Engine plugins Python Editor Script Plugin, USD Core and USD Importer (enabled automatically).</li>
+</ul>
+
+<h2 id="start">Quick start</h2>
+<ol>
+  <li>Open <b>Window › Isaac Assets</b> (or console command <code>Isaac.Assets</code>).</li>
+  <li>Search and select a model, click <b>Download</b>. Before the first download the plugin shows NVIDIA's license terms – read them and confirm.</li>
+  <li>Click <b>Place in level (USD Stage)</b> or <b>Import assets</b>.</li>
+</ol>
+<p>Files are stored in <code>&lt;Project&gt;/IsaacAssets/&lt;version&gt;/Isaac/…</code>. <i>Other path / URL</i> accepts any library path (e.g. <code>Robots/Unitree/Go2/go2.usd</code>) or a full https URL. Humanoids are placed standing on the floor. Robots downloaded this way work with <a href="../urlink/">UR Link</a> (UR models).</p>
+
+<h2 id="license">Licensing</h2>
+<div class="note warn">The plugin contains only a catalog of names and paths. The 3D models are owned by NVIDIA and third parties and are downloaded by you, on your request, from NVIDIA's public Isaac Sim asset library. Their use is governed by the <a href="https://docs.isaacsim.omniverse.nvidia.com/latest/common/license-isaac-sim-additional.html">NVIDIA Isaac Sim Additional Software and Materials License</a> and the NVIDIA Omniverse License Agreement. You are responsible for checking that your intended use (including use in Unreal Engine and redistribution in your products) is permitted.</div>
+
+<h2 id="faq">Troubleshooting</h2>
+<ul>
+  <li><b>Main file could not be downloaded</b> – the path does not exist in the selected library version; try the full URL from NVIDIA's documentation.</li>
+  <li><b>Model without colours</b> – click Place in level again; materials are added after the download.</li>
+</ul>
+
+<h2 id="support">Support</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (EN/SK).</p>
+<p>Privacy: the plugin only downloads files from NVIDIA's public server (omniverse-content-production.s3-us-west-2.amazonaws.com); no data is collected.</p>
+<p style="color:var(--muted);font-size:13px">NVIDIA, Isaac Sim and Omniverse are trademarks of NVIDIA Corporation. Robot names are trademarks of their owners. This product is not affiliated with or endorsed by NVIDIA or any robot manufacturer.</p>
+</div>
+
+<!-- ============================================================ SK -->
+<div data-lang="sk">
+<h1>Isaac Assets</h1>
+<p class="lead">Prehliadač viac ako 100 robotov z knižnice NVIDIA Isaac Sim v Unreal Engine 5.9 – model stiahneš na požiadanie: priemyselné a kolaboratívne roboty, chápadlá, humanoidy, štvornohé roboty, AMR, dopravníky.</p>
+
+<h2>Požiadavky</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64, pripojenie na internet.</li>
+  <li>Pluginy Python Editor Script Plugin, USD Core, USD Importer (zapnú sa automaticky).</li>
+</ul>
+
+<h2>Rýchly štart</h2>
+<ol>
+  <li>Otvor <b>Window › Isaac Assets</b> (alebo príkaz <code>Isaac.Assets</code>).</li>
+  <li>Vyhľadaj a vyber model, klikni <b>Stiahnuť</b>. Pred prvým stiahnutím plugin zobrazí licenčné podmienky NVIDIA – prečítaj a potvrď.</li>
+  <li>Klikni <b>Do levelu (USD Stage)</b> alebo <b>Importovať assety</b>.</li>
+</ol>
+
+<h2>Licencie</h2>
+<div class="note warn">Plugin obsahuje len katalóg názvov a ciest. 3D modely patria NVIDIA a tretím stranám a sťahuješ ich ty, na svoj pokyn, z verejnej knižnice NVIDIA Isaac Sim. Ich používanie upravuje <a href="https://docs.isaacsim.omniverse.nvidia.com/latest/common/license-isaac-sim-additional.html">NVIDIA Isaac Sim Additional Software and Materials License</a> a NVIDIA Omniverse License Agreement. Za overenie, či je tvoje použitie (aj v Unreal Engine a v tvojich produktoch) povolené, zodpovedáš ty.</div>
+
+<h2>Podpora</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (SK/EN).</p>
+<p>Súkromie: plugin len sťahuje súbory z verejného servera NVIDIA; nezbiera žiadne dáta.</p>
+</div>
+
+</main>
+<footer>© 2026 isenstec · <a href="../urlink/">UR Link</a> · <a href="../plcsimlink/">PLCSIM Link</a></footer>
+</body>
+</html>

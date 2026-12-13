@@ -50,6 +50,9 @@
   <li>Press Play – the PLC program reacts to the scene. Press <b>F9</b> in game for the monitor.</li>
 </ol>
 
+<h2 id="demo">Demo project</h2>
+<p><b>PlcSimLinkDemo</b> (UE 5.9): sorting conveyor. Inputs <code>%I0.0</code> colour sensor, <code>%I0.1</code> red part, <code>%I0.2</code> part at pusher, <code>%I0.3</code> belt end; outputs <code>%Q0.0</code> belt motor, <code>%Q0.1</code> pusher. The PLC program is included as SCL source (<code>ConveyorDemo.scl</code>, also in <code>PlcSimLink/Content/Demo</code>): in TIA Portal add it as an external source, generate blocks, download to a PLCSIM V21 instance and press Play. Without PLCSIM the same logic runs inside Unreal. The <b>PLC Conveyor Demo</b> actor can be placed in any level.</p>
+
 <h2 id="signals">Signals and Blueprint</h2>
 <table>
 <tr><th>Item</th><th>Description</th></tr>
@@ -115,6 +118,9 @@
   <li>Spusti hru – PLC program reaguje na scénu. Kláves <b>F9</b> otvorí monitor v hre.</li>
 </ol>
 
+<h2>Demo projekt</h2>
+<p><b>PlcSimLinkDemo</b> (UE 5.9): triediaci dopravník. Vstupy <code>%I0.0</code>–<code>%I0.3</code> (senzor farby, červený diel, diel pri vyhadzovači, koniec pásu), výstupy <code>%Q0.0</code> motor pásu, <code>%Q0.1</code> vyhadzovač. PLC program je priložený ako SCL zdroják (<code>ConveyorDemo.scl</code>) – v TIA Portal ho pridaj ako externý zdroj, vygeneruj bloky, nahraj do PLCSIM V21 a spusti Play. Bez PLCSIM beží rovnaká logika v Unreale.</p>
+
 <h2>Signály a Blueprint</h2>
 <p>Komponent <b>PLC Signal</b> (adresa/tag, typ, smer, počiatočná hodnota; <code>SetBool</code>, <code>SetNumber</code>, <code>SetAnalogVolts</code>, <code>GetBool</code>, <code>GetNumber</code>, <code>OnChanged</code>), uzly <code>PLC Write/Read Bool/Number</code>, subsystém s RUN/STOP a zoznamom tagov. Analóg 0–10 V ↔ 0–27648. Výstupy %Q zapisuje PLC program – v Unreal sú len na čítanie.</p>
 
@@ -137,6 +143,6 @@
 </div>
 
 </main>
-<footer>© 2026 isenstec · <a href="../urlink/">UR Link</a> · <a href="../">isenstec</a></footer>
+<footer>© 2026 isenstec · <a href="../urlink/">UR Link</a> · <a href="../isaacassets/">Isaac Assets</a></footer>
 </body>
 </html>
