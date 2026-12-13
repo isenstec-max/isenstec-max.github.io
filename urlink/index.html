@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UR Link – Unreal Engine digital twin for Universal Robots | isenstec</title>
+<meta name="description" content="UR Link: Unreal Engine 5 plugin – digital twin of Universal Robots cobots via RTDE, URScript and Dashboard. URSim, real robot or built-in simulator.">
+<link rel="stylesheet" href="../plugins/docs.css">
+<script src="../plugins/lang.js"></script>
+</head>
+<body class="en">
+<header><div class="bar">
+  <a class="brand" href="./">UR Link <span>· isenstec</span></a>
+  <nav>
+    <a href="#start"><span data-lang="en">Quick start</span><span data-lang="sk">Rýchly štart</span></a>
+    <a href="#monitor">UR Monitor</a>
+    <a href="#blueprint">Blueprint</a>
+    <a href="#ursim">URSim</a>
+    <a href="#kinematics"><span data-lang="en">Kinematics</span><span data-lang="sk">Kinematika</span></a>
+    <a href="#support"><span data-lang="en">Support</span><span data-lang="sk">Podpora</span></a>
+  </nav>
+  <div class="lang"><button data-set="en">EN</button><button data-set="sk">SK</button></div>
+</div></header>
+<main>
+
+<!-- ============================================================ EN -->
+<div data-lang="en">
+<h1>UR Link</h1>
+<p class="lead">Digital twin of Universal Robots cobots in Unreal Engine 5.9 – the 3D model follows the robot live, and you control the robot from Unreal.</p>
+<div class="cards">
+  <div class="card"><b>RTDE 30004</b><span>Joint angles, TCP pose, robot/safety/program state and digital I/O at 125 Hz.</span></div>
+  <div class="card"><b>URScript 30002</b><span>movej, movel, stopj, digital outputs or any URScript.</span></div>
+  <div class="card"><b>Dashboard 29999</b><span>Power on/off, brake release, play/pause/stop, load programs.</span></div>
+  <div class="card"><b>3 targets</b><span>Built-in simulator, URSim in Docker, or a real robot – one click to switch.</span></div>
+</div>
+
+<h2 id="req">Requirements</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64.</li>
+  <li>Engine plugins <b>USD Core</b>, <b>USD Importer</b> and <b>Python Editor Script Plugin</b> (enabled automatically).</li>
+  <li>A <b>USD model of the UR robot</b> with one prim per link (<code>base_link</code>, <code>shoulder_link</code> … <code>wrist_3_link</code>), placed in the level as a USD Stage actor. Robot models are not included – use models you are licensed to use (e.g. your own conversion of the official <a href="https://github.com/UniversalRobots/Universal_Robots_ROS2_Description">ur_description</a>).</li>
+  <li>Optional: <b>Docker Desktop</b> for URSim; a real UR robot (CB3 or e-Series) on the network.</li>
+</ul>
+
+<h2 id="start">Quick start</h2>
+<ol>
+  <li>Put the robot USD model into the level (USD Stage actor).</li>
+  <li>Open <b>Window › UR Monitor</b> (or console command <code>UR.Monitor</code>) and pick the model.</li>
+  <li>Target <b>Simulator (mock)</b> → <b>Connect</b> → <b>Power on</b> → <b>Brake release</b>.</li>
+  <li>Set joint angles and click <b>Send movej</b> – the robot model moves.</li>
+  <li>For URSim choose <b>URSim (Docker)</b> → <b>Start URSim</b>; for a real robot choose <b>Real robot</b> and enter its IP.</li>
+</ol>
+<div class="note">The UR Robot component is added to the model automatically on <b>Connect</b>. Without a connection the model stands in the UR home pose (0, −90, 0, −90, 0, 0°).</div>
+
+<h2 id="monitor">UR Monitor window</h2>
+<table>
+<tr><th>Section</th><th>What it does</th></tr>
+<tr><td>Model / Target / IP</td><td>USD model in the level; target Simulator, URSim or Real robot; Connect / Disconnect.</td></tr>
+<tr><td>Kinematics</td><td>Switch <b>USD (Isaac Sim)</b> ↔ <b>URDF (manufacturer)</b>; <i>URDF file…</i> picks another URDF.</td></tr>
+<tr><td>Robot state</td><td>Robot mode, safety mode, program state, speed scaling, TCP pose (mm, rad).</td></tr>
+<tr><td>Joints</td><td>Actual angles; sliders for targets; Send movej, Take current, Home, Zero, Stop motion.</td></tr>
+<tr><td>Digital I/O</td><td>DI/DO 0–15; click an output to toggle it.</td></tr>
+<tr><td>Dashboard</td><td>Power on/off, Brake release, Play, Pause, Stop, Unlock protective stop, any command.</td></tr>
+<tr><td>URScript</td><td>Send any script to port 30002.</td></tr>
+<tr><td>EN / SK</td><td>UI language (default = editor language).</td></tr>
+</table>
+
+<h2 id="blueprint">Blueprint / C++ API – UR Robot component</h2>
+<table>
+<tr><th>Function</th><th>Description</th></tr>
+<tr><td><code>Connect</code> / <code>Disconnect</code> / <code>IsConnected</code></td><td>RTDE connection to the current target.</td></tr>
+<tr><td><code>SetTarget(Mock | URSim | Robot)</code></td><td>Switch target (reconnects if connected).</td></tr>
+<tr><td><code>GetRobotState</code></td><td>Joints (°), TCP (mm + rotation vector), modes, DI/DO bits, packets.</td></tr>
+<tr><td><code>MoveJ(JointDeg, Accel, Speed)</code></td><td>movej in degrees (rad/s², rad/s).</td></tr>
+<tr><td><code>MoveL(PosMm, RotVec, Accel, Speed)</code></td><td>movel in the robot base frame (m/s², m/s).</td></tr>
+<tr><td><code>StopJ</code>, <code>SetDigitalOut</code>, <code>SendScript</code></td><td>Stop motion, set DO 0–15, any URScript.</td></tr>
+<tr><td><code>Dashboard(Command)</code> + <code>OnDashboardReply</code></td><td>Dashboard command and its reply.</td></tr>
+<tr><td><code>SetKinematicsSource(Usd | Urdf)</code></td><td>Switch kinematics at runtime.</td></tr>
+<tr><td><code>SetPreviewJoints</code></td><td>Pose the model without a robot (offline).</td></tr>
+</table>
+<p>Properties: <code>Target</code>, <code>RobotHost</code>, <code>URSimHost</code>, <code>URSimImage</code>, <code>bConnectOnBeginPlay</code>, <code>bMirrorRobot</code>, <code>PreviewJointDeg</code>, <code>KinematicsSource</code>, <code>UrdfFile</code>.</p>
+
+<h2 id="ursim">URSim (Docker) and real robot</h2>
+<p><b>URSim:</b> install Docker Desktop, then in UR Monitor choose <b>URSim (Docker)</b> → <b>Start URSim</b>. The first start downloads the image (~2 GB). PolyScope opens with <b>PolyScope in browser</b>. Manual start:</p>
+<pre><code>docker run --rm -it -p 6080:6080 -p 29999:29999 -p 30001-30004:30001-30004 -e ROBOT_MODEL=UR5 universalrobots/ursim_e-series</code></pre>
+<p><b>Real robot:</b> choose <b>Real robot</b>, enter the robot IP. In PolyScope enable the services (Settings › Security › Services): Dashboard Server, Primary/Secondary client interface and RTDE. In PolyScope X the Real-time interface (30003) is not used.</p>
+<div class="note warn">Commands sent from Unreal move a real robot. Make sure the cell is safe, use reduced speed and keep the emergency stop within reach.</div>
+
+<h2 id="kinematics">Kinematics: USD or URDF</h2>
+<p>The component computes forward kinematics from the model's <b>UsdPhysics joints</b> (USD) or from a <b>URDF</b>. Official URDFs of UR3 … UR30 (incl. e-Series, UR7e, UR12e, UR15, UR18, UR8 Long) are included (BSD-3, Universal Robots). Both sources match to &lt; 0.001 mm for all UR models of the Isaac Sim library. At start the component checks the FK against the model (deviation shown in UR Monitor).</p>
+
+<h2 id="faq">Troubleshooting</h2>
+<ul>
+  <li><b>“model links are collapsed into one”</b> – on the USD Stage actor disable <i>Collapsing</i> (Kinds to collapse = None).</li>
+  <li><b>Model lies flat</b> – it is in zero pose; connect or use <b>Home</b>.</li>
+  <li><b>RTDE: could not connect</b> – check the IP, firewall and that RTDE is enabled on the robot; URSim needs ~1 min to boot.</li>
+  <li><b>Docker not found</b> – install Docker Desktop and start it before <i>Start URSim</i>.</li>
+</ul>
+
+<h2 id="support">Support</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (EN/SK). Please include the Unreal version, plugin version and the status line from UR Monitor.</p>
+<p>Privacy: the plugin does not collect or send any data except to the robot/URSim address you enter.</p>
+<p style="color:var(--muted);font-size:13px">Universal Robots, UR, URSim, PolyScope and URScript are trademarks of Universal Robots A/S. This product is not affiliated with or endorsed by Universal Robots A/S.</p>
+</div>
+
+<!-- ============================================================ SK -->
+<div data-lang="sk">
+<h1>UR Link</h1>
+<p class="lead">Digitálne dvojča kolaboratívnych robotov Universal Robots v Unreal Engine 5.9 – 3D model sleduje robot naživo a robot ovládaš z Unrealu.</p>
+<div class="cards">
+  <div class="card"><b>RTDE 30004</b><span>Uhly kĺbov, poloha TCP, stav robota/bezpečnosti/programu a digitálne I/O pri 125 Hz.</span></div>
+  <div class="card"><b>URScript 30002</b><span>movej, movel, stopj, digitálne výstupy alebo ľubovoľný URScript.</span></div>
+  <div class="card"><b>Dashboard 29999</b><span>Zapnutie, uvoľnenie bŕzd, spustenie/pauza/stop, nahratie programu.</span></div>
+  <div class="card"><b>3 ciele</b><span>Vstavaný simulátor, URSim v Dockeri alebo reálny robot – prepnutie jedným klikom.</span></div>
+</div>
+
+<h2>Požiadavky</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64.</li>
+  <li>Pluginy enginu <b>USD Core</b>, <b>USD Importer</b> a <b>Python Editor Script Plugin</b> (zapnú sa automaticky).</li>
+  <li><b>USD model robota UR</b> s jedným prim pre každý článok (<code>base_link</code>, <code>shoulder_link</code> … <code>wrist_3_link</code>), vložený v leveli ako USD Stage actor. Modely nie sú súčasťou pluginu – použi model, na ktorý máš licenciu.</li>
+  <li>Voliteľne: <b>Docker Desktop</b> pre URSim; reálny robot UR (CB3 alebo e-Series) v sieti.</li>
+</ul>
+
+<h2>Rýchly štart</h2>
+<ol>
+  <li>Vlož USD model robota do levelu (USD Stage actor).</li>
+  <li>Otvor <b>Window › UR Monitor</b> (alebo príkaz <code>UR.Monitor</code>) a vyber model.</li>
+  <li>Cieľ <b>Simulátor (mock)</b> → <b>Pripojiť</b> → <b>Power on</b> → <b>Brake release</b>.</li>
+  <li>Nastav uhly a klikni <b>Poslať movej</b> – model sa pohne.</li>
+  <li>Pre URSim vyber <b>URSim (Docker)</b> → <b>Spustiť URSim</b>; pre reálny robot <b>Reálny robot</b> a jeho IP.</li>
+</ol>
+<div class="note">Komponent UR Robot sa k modelu pridá automaticky po <b>Pripojiť</b>. Bez pripojenia model stojí v home polohe UR (0, −90, 0, −90, 0, 0°).</div>
+
+<h2>Okno UR Monitor</h2>
+<p>Model a cieľ pripojenia, prepínač kinematiky USD ↔ URDF, stav robota a TCP, kĺby s posuvníkmi (Poslať movej, Prevziať aktuálne, Home, Nula, Stop pohybu), digitálne I/O (klik prepne výstup), Dashboard a URScript. Tlačidlo <b>EN/SK</b> prepína jazyk (predvolene podľa jazyka editora).</p>
+
+<h2>Blueprint / C++</h2>
+<p>Komponent <b>UR Robot (URLink)</b>: <code>Connect</code>, <code>SetTarget</code>, <code>GetRobotState</code>, <code>MoveJ</code>, <code>MoveL</code>, <code>StopJ</code>, <code>SetDigitalOut</code>, <code>SendScript</code>, <code>Dashboard</code> + <code>OnDashboardReply</code>, <code>SetKinematicsSource</code>, <code>SetPreviewJoints</code>. Podrobnosti v anglickej verzii (tabuľka funkcií).</p>
+
+<h2>URSim (Docker) a reálny robot</h2>
+<p><b>URSim:</b> nainštaluj Docker Desktop, v UR Monitore vyber <b>URSim (Docker)</b> → <b>Spustiť URSim</b>. Prvé spustenie stiahne image (~2 GB). PolyScope otvoríš tlačidlom <b>PolyScope v prehliadači</b>.</p>
+<pre><code>docker run --rm -it -p 6080:6080 -p 29999:29999 -p 30001-30004:30001-30004 -e ROBOT_MODEL=UR5 universalrobots/ursim_e-series</code></pre>
+<p><b>Reálny robot:</b> vyber <b>Reálny robot</b> a zadaj IP. V PolyScope povoľ služby (Settings › Security › Services): Dashboard Server, Primary/Secondary a RTDE.</p>
+<div class="note warn">Príkazy z Unrealu hýbu reálnym robotom. Zabezpeč pracovisko, používaj zníženú rýchlosť a maj núdzový stop na dosah.</div>
+
+<h2>Kinematika: USD alebo URDF</h2>
+<p>Komponent počíta priamu kinematiku z <b>UsdPhysics kĺbov</b> modelu alebo z <b>URDF</b>. Pribalené sú oficiálne URDF UR3 … UR30 (BSD-3, Universal Robots). Oba zdroje sa pri všetkých UR modeloch z knižnice Isaac Sim zhodujú na &lt; 0,001 mm.</p>
+
+<h2>Riešenie problémov</h2>
+<ul>
+  <li><b>„články modelu sú zlúčené do jedného“</b> – na USD Stage actore vypni <i>Collapsing</i>.</li>
+  <li><b>Model leží</b> – je v nulovej polohe; pripoj sa alebo daj <b>Home</b>.</li>
+  <li><b>RTDE sa nepripojí</b> – skontroluj IP, firewall a povolené RTDE; URSim štartuje ~1 min.</li>
+  <li><b>Docker sa nenašiel</b> – nainštaluj a spusti Docker Desktop.</li>
+</ul>
+
+<h2>Podpora</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (SK/EN). Uveď verziu Unrealu, verziu pluginu a stavový riadok z UR Monitora.</p>
+<p>Súkromie: plugin nezbiera ani neodosiela žiadne dáta, okrem komunikácie s robotom/URSim na adrese, ktorú zadáš.</p>
+</div>
+
+</main>
+<footer>© 2026 isenstec · <a href="../plcsimlink/">PLCSIM Link</a> · <a href="../">isenstec</a></footer>
+</body>
+</html>

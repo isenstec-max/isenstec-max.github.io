@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLCSIM Link – Unreal Engine ↔ S7-PLCSIM V21 | isenstec</title>
+<meta name="description" content="PLCSIM Link: Unreal Engine 5 plugin connecting Siemens S7-PLCSIM V21 with Unreal – signals, PLC tags, RUN/STOP and a live CPU faceplate, without changing the PLC program.">
+<link rel="stylesheet" href="../plugins/docs.css">
+<script src="../plugins/lang.js"></script>
+</head>
+<body class="en">
+<header><div class="bar">
+  <a class="brand" href="./">PLCSIM Link <span>· isenstec</span></a>
+  <nav>
+    <a href="#start"><span data-lang="en">Quick start</span><span data-lang="sk">Rýchly štart</span></a>
+    <a href="#signals"><span data-lang="en">Signals</span><span data-lang="sk">Signály</span></a>
+    <a href="#monitor">PLCSIM Monitor</a>
+    <a href="#settings"><span data-lang="en">Settings</span><span data-lang="sk">Nastavenia</span></a>
+    <a href="#support"><span data-lang="en">Support</span><span data-lang="sk">Podpora</span></a>
+  </nav>
+  <div class="lang"><button data-set="en">EN</button><button data-set="sk">SK</button></div>
+</div></header>
+<main>
+
+<!-- ============================================================ EN -->
+<div data-lang="en">
+<h1>PLCSIM Link</h1>
+<p class="lead">Connect Unreal Engine 5.9 with Siemens S7-PLCSIM V21 – sensors and actuators in your 3D scene talk to the simulated PLC. No changes to the PLC program.</p>
+<div class="cards">
+  <div class="card"><b>Signals</b><span>I, Q, M, DB by address (<code>%I0.0</code>, <code>%IW64</code>, <code>DB1.DBW2</code>) or by PLC tag name.</span></div>
+  <div class="card"><b>Fast</b><span>One HTTP cycle per exchange (~3–5 ms); I/O module inputs via periphery.</span></div>
+  <div class="card"><b>PLCSIM Monitor</b><span>Tags with live values, I/O pins, analogs, diagnostics, RUN/STOP – in editor and in game (F9).</span></div>
+  <div class="card"><b>CPU faceplate</b><span>S7-1200, S7-1200 G2, S7-1500 with live RUN/STOP, ERROR, MAINT and I/O LEDs.</span></div>
+</div>
+
+<h2 id="req">Requirements</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64.</li>
+  <li>Siemens <b>S7-PLCSIM V21</b> (standard, licensed) with a running instance; project downloaded from TIA Portal.</li>
+  <li><b>.NET 10 Runtime</b>; for S7-1500 instances also the <b>ASP.NET Core 10 Runtime</b> (same version).</li>
+  <li>The bundled VplcBridge starts automatically (setting <i>Start Bridge If Missing</i>).</li>
+</ul>
+
+<h2 id="start">Quick start</h2>
+<ol>
+  <li>Start PLCSIM V21, create an instance and download your project (PLC in RUN).</li>
+  <li>In Unreal open <b>Window › PLCSIM Monitor</b> (or <code>PlcSim.Monitor</code>). The plugin starts the bridge and connects to the first running instance; choose another one in <b>Instance</b>.</li>
+  <li>Add the <b>PLC Signal</b> component to an actor, set <i>Address</i> (e.g. <code>%I0.0</code> for a sensor, <code>%Q0.0</code> for an actuator).</li>
+  <li>Sensor: call <code>SetBool</code> in Blueprint. Actuator: bind <code>OnChanged</code>.</li>
+  <li>Press Play – the PLC program reacts to the scene. Press <b>F9</b> in game for the monitor.</li>
+</ol>
+
+<h2 id="signals">Signals and Blueprint</h2>
+<table>
+<tr><th>Item</th><th>Description</th></tr>
+<tr><td><b>PLC Signal</b> component</td><td>Address or tag, data type (Auto/Bool/Byte/Int/Word/DInt/DWord/Real), direction (Auto: I → PLC, Q → Unreal, M/DB both), initial value. Functions <code>SetBool</code>, <code>SetNumber</code>, <code>SetAnalogVolts</code>, <code>GetBool</code>, <code>GetNumber</code>, event <code>OnChanged</code>.</td></tr>
+<tr><td>Blueprint nodes</td><td><code>PLC Write Bool</code>, <code>PLC Write Number</code>, <code>PLC Read Bool</code>, <code>PLC Read Number</code>, <code>PLC Link State</code> – no component needed.</td></tr>
+<tr><td>Subsystem</td><td><code>PlcSimLinkSubsystem</code>: connection state, PLC info, <code>SetPlcRun</code>, tag list, cycle time.</td></tr>
+<tr><td>Analog</td><td>0–10 V ↔ 0–27648 (S7 nominal range).</td></tr>
+</table>
+<div class="note">%Q outputs are written by the PLC program – signals on %Q are read-only in Unreal.</div>
+
+<h2 id="monitor">PLCSIM Monitor</h2>
+<ul>
+  <li><b>Header:</b> instance picker, RUN / STOP, Reconnect, EN/SK language.</li>
+  <li><b>PLC view:</b> 2D CPU faceplate with live LEDs (3D view prepared).</li>
+  <li><b>Tags:</b> all PLC tags (OMS) with live values, filter, write; address line for any address.</li>
+  <li><b>I/O pins:</b> I (click toggles), Q (from PLC), M; analog AI slider 0–27648, AQ display.</li>
+  <li><b>Diagnostics:</b> instance status, OMS test (MLFB, firmware), event log (mode, LEDs, downloads).</li>
+</ul>
+
+<h2 id="settings">Settings</h2>
+<p>Project Settings › Plugins › PLCSIM Link: <i>Bridge Url</i> (http://localhost:8195), <i>Auto Connect</i>, <i>Instance Port</i> / <i>Instance Name</i>, <i>Exchange Hz</i>, <i>Load Tags From PLC</i>, <i>Start Bridge If Missing</i>, <i>In-Game Monitor</i> + key (F9), <i>Log Every Cycle</i>.</p>
+<p>Tested with S7-1200 (CPU 1217C), S7-1200 G2 (1217C G2) and S7-1500 (1511-1 PN), PLCSIM V21.</p>
+
+<h2 id="faq">Troubleshooting</h2>
+<ul>
+  <li><b>“Could not start dotnet”</b> – install the .NET 10 Runtime.</li>
+  <li><b>S7-1500 instance hangs</b> – install the ASP.NET Core 10 Runtime (same version as .NET).</li>
+  <li><b>No running PLCSIM instance</b> – PLCSIM Standard runs max. 2 instances; start one and download the project.</li>
+  <li><b>Tags not loaded</b> – use addresses; tags need the project downloaded to the instance.</li>
+</ul>
+
+<h2 id="support">Support</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (EN/SK). Please include Unreal version, plugin version, CPU type and the status line from PLCSIM Monitor.</p>
+<p>Privacy: the plugin communicates only with the local bridge (localhost) and your PLCSIM instances; no data is collected.</p>
+<p style="color:var(--muted);font-size:13px">SIMATIC, S7-PLCSIM, S7-1200, S7-1500 and TIA Portal are trademarks of Siemens AG. This product is not affiliated with or endorsed by Siemens AG. No Siemens software is included.</p>
+</div>
+
+<!-- ============================================================ SK -->
+<div data-lang="sk">
+<h1>PLCSIM Link</h1>
+<p class="lead">Prepojenie Unreal Engine 5.9 so Siemens S7-PLCSIM V21 – senzory a akčné členy v 3D scéne komunikujú so simulovaným PLC. Bez zásahu do PLC programu.</p>
+<div class="cards">
+  <div class="card"><b>Signály</b><span>I, Q, M, DB adresou (<code>%I0.0</code>, <code>%IW64</code>, <code>DB1.DBW2</code>) alebo menom tagu z PLC.</span></div>
+  <div class="card"><b>Rýchlo</b><span>Jeden HTTP cyklus na výmenu (~3–5 ms); vstupy I/O modulov cez periférie.</span></div>
+  <div class="card"><b>PLCSIM Monitor</b><span>Tagy so živými hodnotami, I/O piny, analógy, diagnostika, RUN/STOP – v editore aj v hre (F9).</span></div>
+  <div class="card"><b>Panel CPU</b><span>S7-1200, S7-1200 G2, S7-1500 so živými LED RUN/STOP, ERROR, MAINT a I/O.</span></div>
+</div>
+
+<h2>Požiadavky</h2>
+<ul>
+  <li>Unreal Engine 5.9, Windows x64.</li>
+  <li>Siemens <b>S7-PLCSIM V21</b> (štandard, licencovaný) s bežiacou inštanciou a nahratým projektom z TIA Portalu.</li>
+  <li><b>.NET 10 Runtime</b>; pre S7-1500 aj <b>ASP.NET Core 10 Runtime</b> (rovnaká verzia).</li>
+  <li>Pribalený VplcBridge sa spustí automaticky.</li>
+</ul>
+
+<h2>Rýchly štart</h2>
+<ol>
+  <li>Spusti PLCSIM V21, vytvor inštanciu a nahraj projekt (PLC v RUN).</li>
+  <li>V Unreal otvor <b>Window › PLCSIM Monitor</b> (alebo <code>PlcSim.Monitor</code>). Plugin spustí bridge a pripojí sa na prvú bežiacu inštanciu; inú vyberieš v <b>Inštancia</b>.</li>
+  <li>Pridaj k actoru komponent <b>PLC Signal</b> a nastav <i>Address</i> (napr. <code>%I0.0</code> senzor, <code>%Q0.0</code> akčný člen).</li>
+  <li>Senzor: v Blueprinte volaj <code>SetBool</code>. Akčný člen: naviaž <code>OnChanged</code>.</li>
+  <li>Spusti hru – PLC program reaguje na scénu. Kláves <b>F9</b> otvorí monitor v hre.</li>
+</ol>
+
+<h2>Signály a Blueprint</h2>
+<p>Komponent <b>PLC Signal</b> (adresa/tag, typ, smer, počiatočná hodnota; <code>SetBool</code>, <code>SetNumber</code>, <code>SetAnalogVolts</code>, <code>GetBool</code>, <code>GetNumber</code>, <code>OnChanged</code>), uzly <code>PLC Write/Read Bool/Number</code>, subsystém s RUN/STOP a zoznamom tagov. Analóg 0–10 V ↔ 0–27648. Výstupy %Q zapisuje PLC program – v Unreal sú len na čítanie.</p>
+
+<h2>PLCSIM Monitor</h2>
+<p>Výber inštancie, RUN/STOP, jazyk EN/SK; 2D panel CPU so živými LED; záložky Tagy (živé hodnoty, zápis, filter), I/O piny (I klik prepne, Q z PLC, M, analógy) a Diagnostika (stav, OMS test, denník udalostí).</p>
+
+<h2>Nastavenia</h2>
+<p>Project Settings › Plugins › PLCSIM Link: adresa bridge, automatické pripojenie, port/meno inštancie, frekvencia výmeny, načítanie tagov, automatické spustenie bridge, monitor v hre a kláves (F9).</p>
+
+<h2>Riešenie problémov</h2>
+<ul>
+  <li><b>„Nepodarilo sa spustiť dotnet“</b> – nainštaluj .NET 10 Runtime.</li>
+  <li><b>Inštancia S7-1500 zamrzne</b> – nainštaluj ASP.NET Core 10 Runtime.</li>
+  <li><b>Žiadna bežiaca inštancia</b> – PLCSIM Standard má max. 2 inštancie; spusti ju a nahraj projekt.</li>
+</ul>
+
+<h2>Podpora</h2>
+<p>E-mail: <a href="mailto:isenstec@gmail.com">isenstec@gmail.com</a> (SK/EN). Uveď verziu Unrealu, pluginu, typ CPU a stavový riadok z PLCSIM Monitora.</p>
+<p>Súkromie: plugin komunikuje len s lokálnym bridge (localhost) a tvojimi inštanciami PLCSIM; nezbiera žiadne dáta.</p>
+</div>
+
+</main>
+<footer>© 2026 isenstec · <a href="../urlink/">UR Link</a> · <a href="../">isenstec</a></footer>
+</body>
+</html>
